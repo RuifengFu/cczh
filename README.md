@@ -161,6 +161,9 @@ cczh uninstall   # 撤销全部改动（只删自己的钩子，别人的配置�
 
 - 每批显示多 ~1s（等翻译），长回复"一段一段"出现
 - 灰色斜体的 thinking 块**不经过 MessageDisplay**，保持英文（钩子事件覆盖范围所限）
+- 工具调用之间的说明文字（行尾带 ` · summary`）在新模型上也以 thinking 块下发，同样不触发 MessageDisplay；
+  由 `mod/`（Claude Code mod，改写 `AssistantMessage` 的绘制）补翻。单次加载：`claude --plugin-dir <cczh 目录>/mod`；
+  对所有会话生效：`ln -s <cczh 目录>/mod ~/.claude/skills/cczh-narration`（`cczh install/uninstall` 暂不管理，卸载时需手动删除该链接）
 - 工具输出、文件内容、slash 命令结果本来就是英文/代码，不翻译
 - 历史会话回看不会重新翻译（屏幕画过不重画），要读旧会话用 `cczh zh`
 - AskQuestion 弹窗翻译后，你选的中文选项会以中文回到模型上下文（极小的上下文混入，无实际影响）

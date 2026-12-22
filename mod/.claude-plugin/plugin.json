@@ -1,0 +1,5 @@
+{
+  "name": "cczh-narration",
+  "version": "0.1.0",
+  "description": "Shows the text Claude writes between tool calls in Chinese, through the local cczh service"
+}
