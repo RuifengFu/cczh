@@ -272,11 +272,13 @@ def install_service():
         unit = f"""[Unit]
 Description=cczh display translator for Claude Code
 After=network-online.target
+StartLimitIntervalSec=0
 
 [Service]
 ExecStart={sys.executable} {ROOT}/server.py
 WorkingDirectory={ROOT}
 Restart=always
+RestartSec=3
 StandardOutput=append:{LOG_OUT}
 StandardError=append:{LOG_ERR}
 

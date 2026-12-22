@@ -182,6 +182,16 @@ class DeepSeek:
                 pass
         self._sem.release()
 
+    def _drain_pool(self):
+        """连接级错误说明同批闲置连接多半也已被服务端断开：全部丢弃，重试必走新连接。"""
+        with self._pool_lock:
+            stale, self._pool = self._pool, []
+        for conn, _ in stale:
+            try:
+                conn.close()
+            except Exception:
+                pass
+
     def _new_conn(self):
         cls = http.client.HTTPSConnection if self.tls else http.client.HTTPConnection
         return cls(self.host, timeout=12)
@@ -225,6 +235,7 @@ class DeepSeek:
                     raise last_err
             except (http.client.HTTPException, OSError) as e:
                 last_err = e
+                self._drain_pool()
             finally:
                 self._release(conn, healthy)
         raise RuntimeError(f"翻译 API 调用失败: {last_err}")
@@ -313,7 +324,10 @@ def translate_text(text, st, deadline=None):
     n_out = translated.rstrip("\n").count("\n") + 1
     if n_out != n_in:                                # 行数不对：保底拼接，不丢内容
         log(f"line mismatch in={n_in} out={n_out}")
-    return translated
+        return translated
+    # 不含字母的行（表格分隔行、纯符号/数字行）用原文覆盖：模型偶尔会改动 |---|---| 的列数，导致表格无法渲染
+    return "\n".join(src if not LATIN_RE.search(src) else zh
+                     for src, zh in zip(body.split("\n"), translated.rstrip("\n").split("\n")))
 
 
 def translate_run(run_lines, st, deadline=None):
